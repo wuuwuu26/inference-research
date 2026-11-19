@@ -39,3 +39,9 @@
 - **fp8_per_token_head 重测（2026-11-18，含纠错）**：加 factor 旋钮扫得最佳 0.95 → PPL@2048=40.17、生成部分损坏（现象）。但此前「P@V 下溢 / 缺 p_scale 保护」根因**被取证推翻**：① Q=fp16 → V 是 fp16、p_scale 不触发；② opt-125m fp8_pth 全正常（28.55）；③ 写入探针正常；④ 877→314 改善来自协议 mbt512→256 而非 scale。**根因未定位 → 撤回 bug 上报、不打 p_scale 补丁、论文只写现象**。详见 `runs/qwen7b_acc/fp8_pth_redone.md`。
 - 详见 `runs/qwen7b_acc/fp8_pth_redone.md`。
 - 完整证据：`runs/qwen7b_acc/fp8_redone.md`。
+
+## KV 驱逐（第 4–5 周）
+- **精度-容量 Pareto（PPL 双口径 + NIAH 两类）见 `runs/qwen7b_evict/pareto.md`**；
+  论文解读见 `papers/week2-3-results.md` §10。int8 底座上 StreamingLLM 真驱逐把可服务
+  上下文从物理 ~10.9K 推到 16K；保留区 NIAH≈1、被驱逐区 middle=0（预期 tradeoff），
+  evicted-PPL +24.7%~+34.8%；16K clean 超物理容量留空不可比。
