@@ -98,7 +98,7 @@ def pareto_frontier(points, objectives):
 def build_engine_kwargs(model, dtype, seed, gpu_memory_utilization, max_model_len,
                         enforce_eager, trust_remote_code, kv_cache_dtype="auto",
                         max_num_batched_tokens=None, kv_cache_memory_bytes=None,
-                        attention_backend=None):
+                        attention_backend=None, enable_prefix_caching=None):
     """组装传给 vLLM LLM(**kwargs) 的引擎参数。
 
     kv_cache_dtype 是 KV 压缩研究的**核心 Pareto 变量**（auto/fp8/int8_per_token_head/...），
@@ -129,6 +129,10 @@ def build_engine_kwargs(model, dtype, seed, gpu_memory_utilization, max_model_le
         # per-token-head KV 量化（fp8/int8/int4_per_token_head）只由 TRITON_ATTN 支持；
         # 其余 dtype 留 None 让 vLLM 自动选（float16 → FLASH_ATTN）。
         kwargs["attention_backend"] = attention_backend
+    if enable_prefix_caching is not None:
+        # 评测协议要求固定（KV 驱逐研究默认关闭 prefix caching，避免 hash/ref_cnt 干扰）。
+        # 默认 None：不塞入 kwargs、交 vLLM 默认，保持既有脚本/测试行为不变。
+        kwargs["enable_prefix_caching"] = enable_prefix_caching
     return kwargs
 
 

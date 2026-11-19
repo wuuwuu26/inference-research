@@ -12,7 +12,7 @@
 import pytest
 import torch
 
-from vllm.v1.kv_cache_interface import FullAttentionSpec
+from vllm.v1.kv_cache_interface import FullAttentionSpec, SlidingWindowSpec
 
 from evict_spec import (
     ENV_SINK_LEN,
@@ -103,3 +103,59 @@ class TestEnvGuard:
         assert ENV_SINK_LEN == "VLLM_EVICT_SINK_LEN"
         assert ENV_WINDOW == "VLLM_EVICT_WINDOW"
         assert SPEC_VALUE == "streamingllm"
+
+
+class TestSlidingWindowBase:
+    """Review round 1 Important #1: base 为 SlidingWindowSpec 时不得崩。
+
+    SlidingWindowSpec 独有 `extra_retained_tokens`，而 StreamingLLMSpec 继承
+    FullAttentionSpec、不接受该字段。旧实现用 base 的全部 init 字段构造，env 打开
+    遇到 SlidingWindowSpec 会抛 TypeError。这里锁定字段交集过滤后：
+      - 不抛异常；
+      - 得到 StreamingLLMSpec；
+      - 公共字段（head/dtype/sliding_window）保留，独有字段安全丢弃。
+    """
+
+    def _sliding_spec(self):
+        return SlidingWindowSpec(
+            block_size=16,
+            num_kv_heads=4,
+            head_size=128,
+            dtype=torch.int8,
+            sliding_window=256,
+            extra_retained_tokens=16,
+        )
+
+    def test_make_spec_from_sliding_window_base(self, monkeypatch):
+        monkeypatch.setenv(ENV_SPEC, SPEC_VALUE)
+        base = self._sliding_spec()
+        out = make_streamingllm_spec(base, sink_len=32, window_size=256)
+        assert isinstance(out, StreamingLLMSpec)
+        # 公共字段继承
+        assert out.num_kv_heads == base.num_kv_heads
+        assert out.head_size == base.head_size
+        assert out.dtype == base.dtype
+        assert out.block_size == base.block_size
+        # FullAttentionSpec 继承来的 sliding_window 也保留
+        assert out.sliding_window == base.sliding_window
+        # sink/window 正常设置
+        assert out.sink_len == 32
+        assert out.window_size == 256
+
+    def test_sliding_window_env_off_still_identity(self, monkeypatch):
+        monkeypatch.delenv(ENV_SPEC, raising=False)
+        base = self._sliding_spec()
+        assert make_streamingllm_spec(base, 32, 256) is base
+
+    def test_evict_wrap_spec_with_sliding_window(self, monkeypatch):
+        """patch 注入的 wrap 钩子走同一路径，env 打开遇 SlidingWindowSpec 也不崩。"""
+        from evict_spec import _evict_wrap_spec
+
+        monkeypatch.setenv(ENV_SPEC, SPEC_VALUE)
+        monkeypatch.delenv(ENV_SINK_LEN, raising=False)
+        monkeypatch.delenv(ENV_WINDOW, raising=False)
+        base = self._sliding_spec()
+        out = _evict_wrap_spec(None, base)
+        assert isinstance(out, StreamingLLMSpec)
+        assert out.sink_len == 32
+        assert out.window_size == 256

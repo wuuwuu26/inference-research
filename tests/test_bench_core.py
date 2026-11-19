@@ -260,6 +260,23 @@ class TestBuildEngineKwargs:
         )
         assert "attention_backend" not in kw
 
+    def test_enable_prefix_caching_forwarded_when_set(self):
+        """评测协议要求固定 enable_prefix_caching=False（避免 hash/ref_cnt 干扰驱逐）。"""
+        kw = build_engine_kwargs(
+            model="m", dtype="float16", seed=0, gpu_memory_utilization=0.8,
+            max_model_len=1024, enforce_eager=True, trust_remote_code=True,
+            enable_prefix_caching=False,
+        )
+        assert kw["enable_prefix_caching"] is False
+
+    def test_enable_prefix_caching_default_absent(self):
+        """未指定时不塞入 kwargs，交 vLLM 默认，保持既有脚本口径不变。"""
+        kw = build_engine_kwargs(
+            model="m", dtype="float16", seed=0, gpu_memory_utilization=0.8,
+            max_model_len=1024, enforce_eager=False, trust_remote_code=True,
+        )
+        assert "enable_prefix_caching" not in kw
+
 
 class TestAggregate:
     def test_mean_median_min_max(self):

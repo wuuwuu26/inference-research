@@ -65,15 +65,23 @@ class StreamingLLMSpec(FullAttentionSpec):
 
 
 def _copy_base_fields(base_spec):
-    """从 base spec 抽出所有 init 字段，供构造 StreamingLLMSpec 时继承。
+    """从 base spec 抽出 StreamingLLMSpec 能接受的 init 字段。
 
-    用 `dataclasses.fields` 泛型复制，避免逐字段硬编码随 vLLM 版本漂移而失效
-    （head_size_v / kv_quant_mode / page_size_padded 等都能原样带走）。
+    关键：base 可能是 FullAttentionSpec 或 SlidingWindowSpec。两者字段集不同——
+    `SlidingWindowSpec` 独有 `extra_retained_tokens`（见 vLLM kv_cache_interface.py），
+    而 `StreamingLLMSpec` 继承 FullAttentionSpec、不接受该字段。若把 base 的全部
+    init 字段原样塞进 `StreamingLLMSpec(**kwargs)`，env 打开时遇到 SlidingWindowSpec
+    会抛 TypeError。故只复制目标类 init 字段集合的交集。
+
+    用 `dataclasses.fields` 计算交集（而非硬编码白名单），兼容 vLLM 版本字段增减。
     """
+    target_fields = {
+        f.name for f in dataclasses.fields(StreamingLLMSpec) if f.init
+    }
     return {
         f.name: getattr(base_spec, f.name)
         for f in dataclasses.fields(base_spec)
-        if f.init
+        if f.init and f.name in target_fields
     }
 
 
@@ -81,9 +89,11 @@ def make_streamingllm_spec(base_spec, sink_len: int, window_size: int):
     """按 env 门控决定是否把 base spec 换成 StreamingLLMSpec。
 
     未设 `VLLM_EVICT_SPEC` 或值 != "streamingllm"：原样返回 `base_spec`（identity），
-    与上游逐位一致。否则返回新的 `StreamingLLMSpec`，继承 base 的全部字段。
+    与上游逐位一致。否则返回新的 `StreamingLLMSpec`，继承 base 中目标类可接受的字段。
 
-    `base_spec` 一般是 `FullAttentionSpec`；若传 None（encoder-only 层）则原样返回。
+    `base_spec` 一般是 `FullAttentionSpec`，也可能是 `SlidingWindowSpec`（两者的
+    公共字段被继承，SlidingWindowSpec 独有的 extra_retained_tokens 会被安全丢弃）；
+    若传 None（encoder-only 层）则原样返回。
     """
     if base_spec is None:
         return base_spec

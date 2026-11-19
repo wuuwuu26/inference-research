@@ -1,6 +1,6 @@
 {
   "meta": {
-    "timestamp_utc": "2026-11-19T02:05:14.932087+00:00",
+    "timestamp_utc": "2026-11-19T02:13:10.453336+00:00",
     "model": "/home/dwyane/inference-research/models/Qwen2.5-7B-Instruct-AWQ",
     "dtype": "float16",
     "kv_policy": "default",
@@ -15,6 +15,7 @@
     "kv_cache_memory_bytes": 67108864,
     "attention_backend": "TRITON_ATTN",
     "enforce_eager": true,
+    "enable_prefix_caching": false,
     "python": "3.12.16",
     "note": "PPL=exp(mean per-token NLL) via vLLM prompt_logprobs；与 benchmark 共用协议"
   },

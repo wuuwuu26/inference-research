@@ -88,6 +88,10 @@ def main():
                     help="显式指定 KV 池字节数；8GB 卡 fp8 KV 必用（避免 util 两难）")
     ap.add_argument("--attention-backend", default=None,
                     help="强制 attention 后端；per-token-head KV 量化须 TRITON_ATTN")
+    ap.add_argument("--enable-prefix-caching", default=None,
+                    action=argparse.BooleanOptionalAction,
+                    help="是否启用 prefix caching；KV 驱逐研究协议要求 --no-enable-prefix-caching。"
+                         "默认 None 交 vLLM 决定（保持既有脚本口径不变）。")
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
 
@@ -106,6 +110,7 @@ def main():
         "kv_cache_memory_bytes": args.kv_cache_memory_bytes,
         "attention_backend": args.attention_backend,
         "enforce_eager": args.enforce_eager,
+        "enable_prefix_caching": args.enable_prefix_caching,
         "python": platform.python_version(),
         "note": "PPL=exp(mean per-token NLL) via vLLM prompt_logprobs；与 benchmark 共用协议",
     }
@@ -125,6 +130,7 @@ def main():
         max_num_batched_tokens=args.max_num_batched_tokens,
         kv_cache_memory_bytes=args.kv_cache_memory_bytes,
         attention_backend=args.attention_backend,
+        enable_prefix_caching=args.enable_prefix_caching,
     )
     llm = LLM(**engine_kwargs)
 
