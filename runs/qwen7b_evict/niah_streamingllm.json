@@ -1,0 +1,69 @@
+{
+  "meta": {
+    "timestamp_utc": "2026-11-19T03:41:45.949237+00:00",
+    "strategy": "streamingllm",
+    "niah_mode": "niah:clean_full_attention + evicted_mask(sink+window)",
+    "mbt": 256,
+    "max_num_batched_tokens": 256,
+    "kv_dtype": "int8_per_token_head",
+    "kv_cache_dtype": "int8_per_token_head",
+    "sink_len": 32,
+    "window_size": 256,
+    "context_lens": [
+      8192,
+      16384
+    ],
+    "needle": "The secret code is 7391.",
+    "answer": "7391",
+    "max_new_tokens": 16,
+    "generation_budget_note": "答案 '7391' 在 Qwen tokenizer 下为 10 token，greedy 复写需 >=9 token；brief 字面 8 token 会把答案截断到 '739' 造成假 0.0，故用 16（+slack32）以真实度量检索能力",
+    "python": "3.12.16",
+    "note": "两类 needle：sink/end=保留区 sanity；middle=被驱逐区 tradeoff，middle≈0 为预期核心证据而非 bug；clean 与 streamingllm 同协议对照",
+    "model": "/home/dwyane/inference-research/models/Qwen2.5-7B-Instruct-AWQ",
+    "dtype": "float16",
+    "seed": 0,
+    "gpu_memory_utilization": 0.72,
+    "kv_cache_memory_bytes": 322122547,
+    "attention_backend": "TRITON_ATTN",
+    "enforce_eager": true,
+    "enable_prefix_caching": false
+  },
+  "scores": {
+    "8192": {
+      "sink": {
+        "accuracy": 1.0,
+        "n": 1,
+        "status": "ok"
+      },
+      "middle": {
+        "accuracy": 0.0,
+        "n": 1,
+        "status": "ok"
+      },
+      "end": {
+        "accuracy": 1.0,
+        "n": 1,
+        "status": "ok"
+      }
+    },
+    "16384": {
+      "sink": {
+        "accuracy": 1.0,
+        "n": 1,
+        "status": "ok"
+      },
+      "middle": {
+        "accuracy": 0.0,
+        "n": 1,
+        "status": "ok"
+      },
+      "end": {
+        "accuracy": 1.0,
+        "n": 1,
+        "status": "ok"
+      }
+    }
+  },
+  "status": "niah_done",
+  "note": "NIAH 两类 needle：sink(近开头,sink段)/end(context-64,最近窗口) 属保留区，accuracy 应≈1 验证没坏；middle(context//2) 落在被驱逐区，accuracy≈0 是预期 tradeoff（核心证据，不是 bug）。clean 超物理容量点 accuracy=null+status=unavailable，绝不伪造。"
+}
