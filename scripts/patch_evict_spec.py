@@ -49,11 +49,14 @@ def _evict_wrap_spec(layer, spec):
         return spec
     try:
         from evict_spec import _evict_wrap_spec as _f
+        from evict_manager import ensure_manager_registered as _reg
     except ImportError:
         _scripts = _os.path.expanduser("~/inference-research/scripts")
         if _scripts not in _sys.path:
             _sys.path.insert(0, _scripts)
         from evict_spec import _evict_wrap_spec as _f
+        from evict_manager import ensure_manager_registered as _reg
+    _reg()  # 注册 StreamingLLMSpec -> StreamingLLMSManager（幂等）
     return _f(layer, spec)
 # [EVICT_SPEC_PATCH] end
 

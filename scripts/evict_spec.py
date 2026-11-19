@@ -63,6 +63,71 @@ class StreamingLLMSpec(FullAttentionSpec):
                                                        self.block_size)
         )
 
+    def max_memory_usage_bytes(self, vllm_config) -> int:
+        """只报 sink + window 容量，绕过 16K 启动检查（设计文档地基事实 4）。
+
+        与 `SlidingWindowSpec.max_memory_usage_bytes` 同构：`kv_cache_planning.py`
+        在启动时用本方法判断「能否装下 max_model_len 的一个请求」。StreamingLLM
+        每请求常驻块数封顶在 sink + window + 在途 + 1，与 max_model_len 无关，
+        因此 16K 也能用 ~10.9K 的物理 KV 池启动。
+
+        公式与 `evict_manager.admission_blocks` 保持一致（延迟 import 避免循环）。
+        """
+        from evict_manager import admission_blocks
+
+        sink_blocks = self.sink_len // self.block_size
+        window_blocks = self.window_size // self.block_size
+        max_blocks = admission_blocks(
+            sink_blocks,
+            window_blocks,
+            vllm_config.max_in_flight_tokens,
+            self.block_size,
+        )
+        return max_blocks * self.page_size_bytes
+
+    @classmethod
+    def merge(cls, specs):
+        """合并同组 spec 时透传 sink_len/window_size。
+
+        上游 `FullAttentionSpec.merge` 用 `cls(**固定字段)` 重建对象，不带本类
+        新增的两个字段；不 override 会在 KV 分组阶段（`is_kv_cache_spec_uniform`）
+        抛 `TypeError: missing sink_len/window_size`，连 16K 都启动不了。
+
+        复用父类 merge 完成全部公共字段合并与一致性断言，再把结果重建成
+        StreamingLLMSpec。同组 sink/window 必须一致（否则取第一个并忽略其余
+        与 StreamingLLM 的 uniform 语义一致）。
+        """
+        import dataclasses
+
+        from vllm.v1.kv_cache_interface import FullAttentionSpec
+
+        assert all(
+            isinstance(s, StreamingLLMSpec) for s in specs
+        ), "StreamingLLMSpec.merge 只接受同类型 spec"
+        sink_len = specs[0].sink_len
+        window_size = specs[0].window_size
+
+        def _as_base(s):
+            kw = {
+                f.name: getattr(s, f.name)
+                for f in dataclasses.fields(s)
+                if f.init and f.name not in ("sink_len", "window_size")
+            }
+            return FullAttentionSpec(**kw)
+
+        # 显式以 FullAttentionSpec 为 cls 调父类 merge（super().merge 会把 cls
+        # 仍绑定为 StreamingLLMSpec，触发同样的 TypeError）；拿到合并后的公共
+        # 字段，再重建为 StreamingLLMSpec 并补回两个新字段。
+        merged = FullAttentionSpec.merge([_as_base(s) for s in specs])
+        kwargs = {
+            f.name: getattr(merged, f.name)
+            for f in dataclasses.fields(merged)
+            if f.init
+        }
+        kwargs["sink_len"] = sink_len
+        kwargs["window_size"] = window_size
+        return cls(**kwargs)
+
 
 def _copy_base_fields(base_spec):
     """从 base spec 抽出 StreamingLLMSpec 能接受的 init 字段。

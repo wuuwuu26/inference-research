@@ -1,0 +1,39 @@
+{
+  "meta": {
+    "timestamp_utc": "2026-11-19T02:31:35.678492+00:00",
+    "model": "/home/dwyane/inference-research/models/Qwen2.5-7B-Instruct-AWQ",
+    "dtype": "float16",
+    "kv_policy": "default",
+    "kv_cache_dtype": "int8_per_token_head",
+    "seqlens": [
+      16384
+    ],
+    "n_windows": 1,
+    "seed": 0,
+    "gpu_memory_utilization": 0.72,
+    "max_num_batched_tokens": 256,
+    "kv_cache_memory_bytes": 322122547,
+    "attention_backend": "TRITON_ATTN",
+    "enforce_eager": true,
+    "enable_prefix_caching": false,
+    "python": "3.12.16",
+    "note": "PPL=exp(mean per-token NLL) via vLLM prompt_logprobs；与 benchmark 共用协议"
+  },
+  "scores": {
+    "16384": {
+      "ppl": 12.13980071695571,
+      "total_nll": 16383,
+      "per_window": [
+        {
+          "window": 0,
+          "tokens": 16384,
+          "n_nll": 16383,
+          "ppl": 12.13980071695571,
+          "mean_nll": 2.4964893700893453
+        }
+      ]
+    }
+  },
+  "status": "ppl_done",
+  "note": "长上下文退化 = PPL 随 seqlen 上升的幅度；下游/RULER 用 --lm-eval 另跑"
+}
