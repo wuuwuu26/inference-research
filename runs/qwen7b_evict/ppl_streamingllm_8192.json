@@ -1,0 +1,106 @@
+{
+  "meta": {
+    "timestamp_utc": "2026-11-19T03:18:53.918274+00:00",
+    "strategy": "streamingllm",
+    "ppl_mode": "dual:clean_full_attention + evicted_mask",
+    "mbt": 256,
+    "max_num_batched_tokens": 256,
+    "kv_dtype": "int8_per_token_head",
+    "kv_cache_dtype": "int8_per_token_head",
+    "sink_len": 32,
+    "window_size": 256,
+    "python": "3.12.16",
+    "note": "PPL 双口径分字段：clean=全注意力(可比基线)，evicted_mask=驱逐后mask(真实损伤)；禁止跨口径比数字",
+    "model": "/home/dwyane/inference-research/models/Qwen2.5-7B-Instruct-AWQ",
+    "dtype": "float16",
+    "seqlens": [
+      2048,
+      4096,
+      8192,
+      10240
+    ],
+    "n_windows": 4,
+    "seed": 0,
+    "gpu_memory_utilization": 0.72,
+    "kv_cache_memory_bytes": 322122547,
+    "attention_backend": "TRITON_ATTN",
+    "enforce_eager": true,
+    "enable_prefix_caching": false,
+    "seqlen": 8192
+  },
+  "scores": {
+    "8192": {
+      "clean": {
+        "ppl": 6.399950277760627,
+        "total_nll": 32764,
+        "per_window": [
+          {
+            "window": 0,
+            "tokens": 8192,
+            "n_nll": 8191,
+            "ppl": 6.621763058366905,
+            "mean_nll": 1.8903616575073865
+          },
+          {
+            "window": 1,
+            "tokens": 8192,
+            "n_nll": 8191,
+            "ppl": 4.754112926482429,
+            "mean_nll": 1.5590101226488189
+          },
+          {
+            "window": 2,
+            "tokens": 8192,
+            "n_nll": 8191,
+            "ppl": 7.287922497407261,
+            "mean_nll": 1.9862185256265878
+          },
+          {
+            "window": 3,
+            "tokens": 8192,
+            "n_nll": 8191,
+            "ppl": 7.312392994055738,
+            "mean_nll": 1.9895705791593843
+          }
+        ],
+        "ppl_mode": "clean"
+      },
+      "evicted_mask": {
+        "ppl": 8.540602560879393,
+        "total_nll": 32764,
+        "per_window": [
+          {
+            "window": 0,
+            "tokens": 8192,
+            "n_nll": 8191,
+            "ppl": 9.019025722211197,
+            "mean_nll": 2.199336315182076
+          },
+          {
+            "window": 1,
+            "tokens": 8192,
+            "n_nll": 8191,
+            "ppl": 6.236981279375258,
+            "mean_nll": 1.8304962959963125
+          },
+          {
+            "window": 2,
+            "tokens": 8192,
+            "n_nll": 8191,
+            "ppl": 8.938353891075646,
+            "mean_nll": 2.1903514437166582
+          },
+          {
+            "window": 3,
+            "tokens": 8192,
+            "n_nll": 8191,
+            "ppl": 10.581870390222493,
+            "mean_nll": 2.3591421962707084
+          }
+        ],
+        "ppl_mode": "evicted_mask"
+      }
+    }
+  },
+  "status": "ppl_dual_done"
+}

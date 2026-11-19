@@ -1,0 +1,54 @@
+{
+  "meta": {
+    "timestamp_utc": "2026-11-19T03:23:57.225630+00:00",
+    "strategy": "streamingllm",
+    "ppl_mode": "dual:clean_full_attention + evicted_mask",
+    "mbt": 256,
+    "max_num_batched_tokens": 256,
+    "kv_dtype": "int8_per_token_head",
+    "kv_cache_dtype": "int8_per_token_head",
+    "sink_len": 32,
+    "window_size": 256,
+    "python": "3.12.16",
+    "note": "PPL 双口径分字段：clean=全注意力(可比基线)，evicted_mask=驱逐后mask(真实损伤)；禁止跨口径比数字",
+    "model": "/home/dwyane/inference-research/models/Qwen2.5-7B-Instruct-AWQ",
+    "dtype": "float16",
+    "seqlens": [
+      16384
+    ],
+    "n_windows": 1,
+    "seed": 0,
+    "gpu_memory_utilization": 0.72,
+    "kv_cache_memory_bytes": 322122547,
+    "attention_backend": "TRITON_ATTN",
+    "enforce_eager": true,
+    "enable_prefix_caching": false,
+    "seqlen": 16384
+  },
+  "scores": {
+    "16384": {
+      "clean": {
+        "ppl": null,
+        "ppl_mode": "clean",
+        "status": "unavailable",
+        "error": "RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}",
+        "note": "超物理容量无法 clean 对照：clean 引擎在 check_enough_kv_cache_memory 阶段被拒（本机 KV 池上限 ~10.9K token），ppl 记 null，绝不用 evicted 数字冒充 clean"
+      },
+      "evicted_mask": {
+        "ppl": 7.332326761443773,
+        "total_nll": 16383,
+        "per_window": [
+          {
+            "window": 0,
+            "tokens": 16384,
+            "n_nll": 16383,
+            "ppl": 7.332326761443773,
+            "mean_nll": 1.9922928954660954
+          }
+        ],
+        "ppl_mode": "evicted_mask"
+      }
+    }
+  },
+  "status": "ppl_dual_done"
+}
