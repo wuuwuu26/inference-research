@@ -1,0 +1,120 @@
+{
+  "meta": {
+    "timestamp_utc": "2026-11-17T01:31:03.222257+00:00",
+    "model": "/home/dwyane/inference-research/models/Qwen2.5-7B-Instruct-AWQ",
+    "dtype": "float16",
+    "seqlen": 10240,
+    "batch": 1,
+    "max_tokens": 32,
+    "warmup": 1,
+    "repeat": 2,
+    "seed": 0,
+    "kv_policy": "default",
+    "kv_cache_dtype": "int8_per_token_head",
+    "max_num_batched_tokens": 512,
+    "kv_cache_memory_bytes": 322122547,
+    "attention_backend": "TRITON_ATTN",
+    "enforce_eager": true,
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 8188 MiB, 620.70.06, 8.9",
+    "torch": "2.14.0+cu130",
+    "torch_cuda": "13.0",
+    "python": "3.12.16",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "gpu_used_baseline_gb": 1.358954496
+  },
+  "runs": [
+    {
+      "per_request": [
+        {
+          "ttft_s": 0.0006155910000416043,
+          "total_s": 0.7159627089999958,
+          "decode_s": 0.7153471179999542,
+          "tpot_ms": 23.075713483869492,
+          "throughput_tok_s": 43.335604799349994,
+          "tokens_out": 32,
+          "peak_mem_gb": 6.784483327999999,
+          "kv_cache_gb": null
+        }
+      ],
+      "mem_delta_gb": 6.784483327999999,
+      "gpu_used_gb": 8.143437824,
+      "kv_cache_gb": null
+    },
+    {
+      "per_request": [
+        {
+          "ttft_s": 0.0010083730003316305,
+          "total_s": 0.7208190600003945,
+          "decode_s": 0.7198106870000629,
+          "tpot_ms": 23.21969958064719,
+          "throughput_tok_s": 43.06687933350633,
+          "tokens_out": 32,
+          "peak_mem_gb": 6.782189568000001,
+          "kv_cache_gb": null
+        }
+      ],
+      "mem_delta_gb": 6.782189568000001,
+      "gpu_used_gb": 8.141144064,
+      "kv_cache_gb": null
+    }
+  ],
+  "aggregate": {
+    "ttft_s": {
+      "mean": 0.0008119820001866174,
+      "median": 0.0008119820001866174,
+      "min": 0.0006155910000416043,
+      "max": 0.0010083730003316305,
+      "n": 2
+    },
+    "tpot_ms": {
+      "mean": 23.14770653225834,
+      "median": 23.14770653225834,
+      "min": 23.075713483869492,
+      "max": 23.21969958064719,
+      "n": 2
+    },
+    "throughput_tok_s": {
+      "mean": 43.201242066428165,
+      "median": 43.201242066428165,
+      "min": 43.06687933350633,
+      "max": 43.335604799349994,
+      "n": 2
+    },
+    "decode_s": {
+      "mean": 0.7175789025000086,
+      "median": 0.7175789025000086,
+      "min": 0.7153471179999542,
+      "max": 0.7198106870000629,
+      "n": 2
+    },
+    "total_s": {
+      "mean": 0.7183908845001952,
+      "median": 0.7183908845001952,
+      "min": 0.7159627089999958,
+      "max": 0.7208190600003945,
+      "n": 2
+    },
+    "tokens_out": {
+      "mean": 32,
+      "median": 32.0,
+      "min": 32,
+      "max": 32,
+      "n": 2
+    },
+    "mem_delta_gb": {
+      "mean": 6.783336448,
+      "median": 6.783336448,
+      "min": 6.782189568000001,
+      "max": 6.784483327999999,
+      "n": 2
+    },
+    "peak_mem_gb": {
+      "mean": 6.783336448,
+      "median": 6.783336448,
+      "min": 6.782189568000001,
+      "max": 6.784483327999999,
+      "n": 2
+    }
+  },
+  "note": "TTFT/TPOT 用 add_request+step 逐 token 实测；显存=NVML 整卡 used 相对加载前基线的增量(=vLLM 权重+预分配 KV)。KV Cache 精确占用与精度(PPL/下游)待第 4–5 周接入。所有 meta 固定以保证跨实验可比。"
+}

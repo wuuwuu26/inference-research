@@ -1,0 +1,11 @@
+{
+  "n_success": 4,
+  "n_fail": 0,
+  "failures": [],
+  "json_files": [
+    "runs/matrix_smoke/bench_s128_b1_kvauto.json",
+    "runs/matrix_smoke/bench_s256_b1_kvauto.json",
+    "runs/matrix_smoke/bench_s128_b1_kvfloat16.json",
+    "runs/matrix_smoke/bench_s256_b1_kvfloat16.json"
+  ]
+}

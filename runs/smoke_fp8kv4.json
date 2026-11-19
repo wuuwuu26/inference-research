@@ -1,0 +1,100 @@
+{
+  "meta": {
+    "timestamp_utc": "2026-11-16T03:02:01.774461+00:00",
+    "model": "facebook/opt-125m",
+    "dtype": "float16",
+    "seqlen": 128,
+    "batch": 1,
+    "max_tokens": 4,
+    "warmup": 0,
+    "repeat": 1,
+    "seed": 0,
+    "kv_policy": "default",
+    "kv_cache_dtype": "fp8_e4m3",
+    "enforce_eager": true,
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 8188 MiB, 620.70.06, 8.9",
+    "torch": "2.14.0+cu130",
+    "torch_cuda": "13.0",
+    "python": "3.12.16",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "gpu_used_baseline_gb": 1.65412864
+  },
+  "runs": [
+    {
+      "per_request": [
+        {
+          "ttft_s": 0.00048274199980369303,
+          "total_s": 0.044042966999768396,
+          "decode_s": 0.0435602249999647,
+          "tpot_ms": 14.520074999988234,
+          "throughput_tok_s": 68.87016768169657,
+          "tokens_out": 4,
+          "peak_mem_gb": 4.622188544,
+          "kv_cache_gb": null
+        }
+      ],
+      "mem_delta_gb": 4.622188544,
+      "gpu_used_gb": 6.276317184,
+      "kv_cache_gb": null
+    }
+  ],
+  "aggregate": {
+    "ttft_s": {
+      "mean": 0.00048274199980369303,
+      "median": 0.00048274199980369303,
+      "min": 0.00048274199980369303,
+      "max": 0.00048274199980369303,
+      "n": 1
+    },
+    "tpot_ms": {
+      "mean": 14.520074999988234,
+      "median": 14.520074999988234,
+      "min": 14.520074999988234,
+      "max": 14.520074999988234,
+      "n": 1
+    },
+    "throughput_tok_s": {
+      "mean": 68.87016768169657,
+      "median": 68.87016768169657,
+      "min": 68.87016768169657,
+      "max": 68.87016768169657,
+      "n": 1
+    },
+    "decode_s": {
+      "mean": 0.0435602249999647,
+      "median": 0.0435602249999647,
+      "min": 0.0435602249999647,
+      "max": 0.0435602249999647,
+      "n": 1
+    },
+    "total_s": {
+      "mean": 0.044042966999768396,
+      "median": 0.044042966999768396,
+      "min": 0.044042966999768396,
+      "max": 0.044042966999768396,
+      "n": 1
+    },
+    "tokens_out": {
+      "mean": 4,
+      "median": 4,
+      "min": 4,
+      "max": 4,
+      "n": 1
+    },
+    "mem_delta_gb": {
+      "mean": 4.622188544,
+      "median": 4.622188544,
+      "min": 4.622188544,
+      "max": 4.622188544,
+      "n": 1
+    },
+    "peak_mem_gb": {
+      "mean": 4.622188544,
+      "median": 4.622188544,
+      "min": 4.622188544,
+      "max": 4.622188544,
+      "n": 1
+    }
+  },
+  "note": "TTFT/TPOT 用 add_request+step 逐 token 实测；显存=NVML 整卡 used 相对加载前基线的增量(=vLLM 权重+预分配 KV)。KV Cache 精确占用与精度(PPL/下游)待第 4–5 周接入。所有 meta 固定以保证跨实验可比。"
+}

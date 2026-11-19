@@ -1,0 +1,94 @@
+{
+  "meta": {
+    "timestamp_utc": "2026-11-17T01:26:17.158150+00:00",
+    "model": "/home/dwyane/inference-research/models/Qwen2.5-7B-Instruct-AWQ",
+    "dtype": "float16",
+    "kv_policy": "default",
+    "kv_cache_dtype": "int8_per_token_head",
+    "seqlens": [
+      2048,
+      8192
+    ],
+    "n_windows": 4,
+    "seed": 0,
+    "gpu_memory_utilization": 0.82,
+    "max_num_batched_tokens": 512,
+    "kv_cache_memory_bytes": 322122547,
+    "attention_backend": "TRITON_ATTN",
+    "enforce_eager": true,
+    "python": "3.12.16",
+    "note": "PPL=exp(mean per-token NLL) via vLLM prompt_logprobs；与 benchmark 共用协议"
+  },
+  "scores": {
+    "2048": {
+      "ppl": 7.91189619825645,
+      "total_nll": 8188,
+      "per_window": [
+        {
+          "window": 0,
+          "tokens": 2048,
+          "n_nll": 2047,
+          "ppl": 5.657450677346752,
+          "mean_nll": 1.732973380387111
+        },
+        {
+          "window": 1,
+          "tokens": 2048,
+          "n_nll": 2047,
+          "ppl": 7.172058821971308,
+          "mean_nll": 1.9701927573226539
+        },
+        {
+          "window": 2,
+          "tokens": 2048,
+          "n_nll": 2047,
+          "ppl": 9.919953202591778,
+          "mean_nll": 2.2945482038049865
+        },
+        {
+          "window": 3,
+          "tokens": 2048,
+          "n_nll": 2047,
+          "ppl": 9.735271790072778,
+          "mean_nll": 2.275755557291427
+        }
+      ]
+    },
+    "8192": {
+      "ppl": 6.400791176004763,
+      "total_nll": 32764,
+      "per_window": [
+        {
+          "window": 0,
+          "tokens": 8192,
+          "n_nll": 8191,
+          "ppl": 6.62357343423359,
+          "mean_nll": 1.8906350180035838
+        },
+        {
+          "window": 1,
+          "tokens": 8192,
+          "n_nll": 8191,
+          "ppl": 4.755718074486234,
+          "mean_nll": 1.559347699209093
+        },
+        {
+          "window": 2,
+          "tokens": 8192,
+          "n_nll": 8191,
+          "ppl": 7.287020717255154,
+          "mean_nll": 1.9860947817272152
+        },
+        {
+          "window": 3,
+          "tokens": 8192,
+          "n_nll": 8191,
+          "ppl": 7.312673340521184,
+          "mean_nll": 1.9896089169636808
+        }
+      ]
+    }
+  },
+  "status": "ppl_done",
+  "note": "长上下文退化 = PPL 随 seqlen 上升的幅度；下游/RULER 用 --lm-eval 另跑"
+}

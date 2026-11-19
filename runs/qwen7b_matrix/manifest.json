@@ -1,0 +1,9 @@
+{
+  "n_success": 2,
+  "n_fail": 0,
+  "failures": [],
+  "json_files": [
+    "runs/qwen7b_matrix/bench_s2048_b1_kvfp8_e4m3.json",
+    "runs/qwen7b_matrix/bench_s8192_b1_kvfp8_e4m3.json"
+  ]
+}

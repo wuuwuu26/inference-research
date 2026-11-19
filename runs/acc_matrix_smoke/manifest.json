@@ -1,0 +1,10 @@
+{
+  "n_success": 2,
+  "n_fail": 0,
+  "failures": [],
+  "acc_files": [
+    "runs/acc_matrix_smoke/acc_auto.json",
+    "runs/acc_matrix_smoke/acc_float16.json"
+  ],
+  "degradation": "runs/acc_matrix_smoke/degradation.md"
+}

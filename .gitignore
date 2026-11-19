@@ -1,0 +1,15 @@
+# 大文件/缓存/权重
+models/
+.hf/
+*.safetensors
+*.bin
+*.gguf
+
+# 临时
+__pycache__/
+*.pyc
+.pytest_cache/
+*.log
+/tmp/
+
+# vLLM 等外部 site-packages 不在本项目内

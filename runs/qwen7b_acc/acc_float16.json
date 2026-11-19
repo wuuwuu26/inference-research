@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "timestamp_utc": "2026-11-17T01:19:51.421776+00:00",
+    "model": "/home/dwyane/inference-research/models/Qwen2.5-7B-Instruct-AWQ",
+    "dtype": "float16",
+    "kv_policy": "default",
+    "kv_cache_dtype": "float16",
+    "seqlens": [
+      2048,
+      8192
+    ],
+    "n_windows": 4,
+    "seed": 0,
+    "gpu_memory_utilization": 0.82,
+    "max_num_batched_tokens": 512,
+    "kv_cache_memory_bytes": null,
+    "enforce_eager": true,
+    "python": "3.12.16",
+    "note": "PPL=exp(mean per-token NLL) via vLLM prompt_logprobs；与 benchmark 共用协议"
+  },
+  "scores": {
+    "2048": {
+      "ppl": 7.822180077457042,
+      "total_nll": 8188,
+      "per_window": [
+        {
+          "window": 0,
+          "tokens": 2048,
+          "n_nll": 2047,
+          "ppl": 5.610129922506583,
+          "mean_nll": 1.7245738783585198
+        },
+        {
+          "window": 1,
+          "tokens": 2048,
+          "n_nll": 2047,
+          "ppl": 7.272638538910724,
+          "mean_nll": 1.984119160901304
+        },
+        {
+          "window": 2,
+          "tokens": 2048,
+          "n_nll": 2047,
+          "ppl": 9.608332868579769,
+          "mean_nll": 2.26263072911717
+        },
+        {
+          "window": 3,
+          "tokens": 2048,
+          "n_nll": 2047,
+          "ppl": 9.549887970400182,
+          "mean_nll": 2.2565294235756834
+        }
+      ]
+    },
+    "8192": {
+      "ppl": 6.376171289940507,
+      "total_nll": 32764,
+      "per_window": [
+        {
+          "window": 0,
+          "tokens": 8192,
+          "n_nll": 8191,
+          "ppl": 6.6387695869780226,
+          "mean_nll": 1.8929266431516292
+        },
+        {
+          "window": 1,
+          "tokens": 8192,
+          "n_nll": 8191,
+          "ppl": 4.736299615182035,
+          "mean_nll": 1.555256158921465
+        },
+        {
+          "window": 2,
+          "tokens": 8192,
+          "n_nll": 8191,
+          "ppl": 7.234691303964383,
+          "mean_nll": 1.978887692133015
+        },
+        {
+          "window": 3,
+          "tokens": 8192,
+          "n_nll": 8191,
+          "ppl": 7.265962185566592,
+          "mean_nll": 1.983200729486898
+        }
+      ]
+    }
+  },
+  "status": "ppl_done",
+  "note": "长上下文退化 = PPL 随 seqlen 上升的幅度；下游/RULER 用 --lm-eval 另跑"
+}

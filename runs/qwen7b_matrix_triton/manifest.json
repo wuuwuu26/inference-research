@@ -1,0 +1,8 @@
+{
+  "n_success": 1,
+  "n_fail": 0,
+  "failures": [],
+  "json_files": [
+    "runs/qwen7b_matrix_triton/bench_s10240_b1_kvint8_per_token_head.json"
+  ]
+}

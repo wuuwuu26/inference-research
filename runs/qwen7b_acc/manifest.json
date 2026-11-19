@@ -1,0 +1,12 @@
+{
+  "n_success": 1,
+  "n_fail": 0,
+  "failures": [],
+  "acc_files": [
+    "runs/qwen7b_acc/acc_float16.json",
+    "runs/qwen7b_acc/acc_fp8_e4m3.json",
+    "runs/qwen7b_acc/acc_fp8_per_token_head.json",
+    "runs/qwen7b_acc/acc_int8_per_token_head.json"
+  ],
+  "degradation": "runs/qwen7b_acc/degradation.md"
+}
