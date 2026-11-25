@@ -138,9 +138,13 @@ class TestPatchKvPerChannel:
         files, mod = vllm_copy
         monkeypatch.delenv("VLLM_KV_PER_CHANNEL", raising=False)
         assert mod.is_enabled() is False
-        # The pure-logic scale chooser must select the scalar pointer.
-        assert mod.choose_k_scale_ptr(enabled=mod.is_enabled(), scalar=object(),
-                                      per_channel=object()) is not None
+        # The pure-logic scale chooser must return the SCALAR pointer itself
+        # when the gate is off (not just any non-None object, and not the
+        # per-channel vector).
+        scalar = object()
+        chosen = mod.choose_k_scale_ptr(enabled=False, scalar=scalar,
+                                        per_channel=object())
+        assert chosen is scalar
 
     def test_injected_helper_runs_with_gate_off(self, monkeypatch):
         """Import the patched vLLM attention module and call the injected

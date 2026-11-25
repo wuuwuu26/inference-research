@@ -12,13 +12,19 @@ Kernel patch 成功接通、TDD 全绿、env-off 逐位一致、env-on 产生真
 **判决结果：部分支持假说。**
 
 - per-channel 让理论 ×1（absmax/448 逐维）从 per-tensor 的 PPL 315.46 降到
-  **38.40** —— ×1 变得「可用」（不再灾难性），且 U 型的尖锐左壁大幅放缓：
-  ×0.5=77.9、×0.35=376.8（per-tensor 在同比例下 ×0.5=34.1、×0.35=11.0）。
+  **38.40** —— ×1 的灾难性尖峰被消除，最优点从 ×0.35 右移到 ×1~×2 平坦区。
+  注意：U 型的左壁**并未放缓**——按同一比例比较，per-channel ×0.5=77.9、
+  ×0.35=376.8，反而差于 per-tensor 的 ×0.5=34.1、×0.35=11.0；即整条曲线
+  是「×1 灾难被修好、左壁整体上移/右移」，而非左壁变缓。
 - 但 **per-channel 未复现 per-tensor tuned ×0.35 的 PPL 11.0**：
   其自身最优约 PPL 38.4（×1~×2 平坦区），仍显著差于 per-tensor tuned。
-- 等价性对照（把 per-tensor tuned scale 复制成 per-dim 向量）逐位复现
-  PPL 11.01326418486164 → **证明 kernel 接线正确**，38.4 是 per-channel
-  标定本身的真实表现，不是接线 bug。
+- 等价性对照（把 per-tensor tuned scale 复制成每维相同的向量）逐位复现
+  PPL 11.01326418486164 → **证明 env gate / 指针传递链路正确**：均匀向量对
+  维度置换或广播轴错误不敏感，故该对照不能单独证明 dim 对齐；逐维 index
+  与标定 dim 轴的正确对应由代码审查确认（写入 `cur_dim = tile_pos % head_size`
+  与标定 reshape `(-1,heads,dim)` 的 dim 轴一致；读取 `offs_d` 与 DIM_AXIS 广播
+  方向正确）。38.4 是 per-channel 标定本身的真实表现，不是接线 bug（由
+  「仅替换 JSON 内容为唯一变量」的因果对照 + 代码审查共同支撑）。
 - 因此「单一 absmax 被离群维度拉偏」是 per-tensor ×1 灾难的**充分解释**
   （per-channel 修好了 ×1），但 per-channel 逐维标定在本次标定口径下没有
   达到 tuned per-tensor 的水平；最优比例仍非 1，U 型未完全消失。
@@ -68,7 +74,11 @@ Kernel patch 成功接通、TDD 全绿、env-off 逐位一致、env-on 产生真
 
 用 `kv_scale_per_tensor_tuned_as_channels.json`（每层每维都填 per-tensor tuned
 的标量 scale）走 per-channel 路径，得到 PPL 11.01326418486164，与
-`sweep_0.35.json` 逐位一致。这排除了「38.4 是接线错位/广播轴错误」的可能。
+`sweep_0.35.json` 逐位一致。这说明：env gate 生效、向量 scale 指针确实传入 kernel、
+逐维 `tl.load` 分支被执行且数值等价于标量乘。但因每层每维都是同一个标量，
+该对照不能区分「dim 轴索引正确」与「索引错位但恰好均匀」——dim 对齐由代码审查
+确认（见上）。38.4 非接线 bug 的关键依据是：两次运行唯一的变量是 scale JSON 内容
+（均匀 tuned 向量 vs 真实逐维向量），结果从 11.0 变 38.4，证明 38.4 来自逐维取值本身。
 
 ## 需要注意 / 数据诚实
 
