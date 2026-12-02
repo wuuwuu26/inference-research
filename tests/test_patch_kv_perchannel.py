@@ -132,6 +132,23 @@ class TestPatchKvPerChannel:
             for needle in needles:
                 assert needle in text, f"{name}: missing injected hunk {needle!r}"
 
+    def test_per_channel_kv_initialized_before_use(self, vllm_copy):
+        """Regression: per_channel_kv must be initialized unconditionally at
+        the top of TritonAttentionImpl.forward, else the per-token-head branch
+        (which never assigns it) hits UnboundLocalError at the unified_attention
+        call. This broke fp8_per_token_head after the per-channel patch."""
+        files, mod = vllm_copy
+        mod.apply(files["caller"])
+        text = open(files["caller"], encoding="utf-8").read()
+        # Find forward() and the unified_attention call kwarg; ensure an
+        # unconditional init exists between them (outside any if/else).
+        fwd = text.index("    def forward(", text.index("class TritonAttentionImpl"))
+        init = text.find("per_channel_kv = False", fwd)
+        use = text.find("per_channel_kv=per_channel_kv", fwd)
+        assert init != -1, "forward() must init per_channel_kv = False unconditionally"
+        assert use != -1, "unified_attention call must pass per_channel_kv"
+        assert init < use, "init must precede the use"
+
     def test_env_off_is_scalar_path(self, vllm_copy, monkeypatch):
         """With the gate off, the helper must report 'not enabled' so callers
         keep the original scalar tl.load(k_scale) / tl.load(tensor_scale) path."""

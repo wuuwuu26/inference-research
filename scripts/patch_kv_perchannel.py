@@ -309,6 +309,16 @@ C_DESCALE_OLD = (
     "            k_descale = layer._k_scale.expand(descale_shape)\n"
     "            v_descale = layer._v_scale.expand(descale_shape)\n"
 )
+C_FWD_INIT_OLD = '''        """
+        if output_block_scale is not None:
+'''
+C_FWD_INIT_NEW = '''        """
+        # [KV_PER_CHANNEL_PATCH] unconditional default — the per-token-head
+        # branch never assigns this, but the shared unified_attention call
+        # below passes it. Without this, fp8_per_token_head hits UnboundLocalError.
+        per_channel_kv = False
+        if output_block_scale is not None:
+'''
 C_DESCALE_NEW = (
     "            # [KV_PER_CHANNEL_PATCH] per-dim scale -> vector pointer\n"
     "            per_channel_kv = _kv_per_channel_active(layer, self)\n"
@@ -429,6 +439,7 @@ def _transform(name, src):
         out = src.replace(C_GATE_HELPER_ANCHOR,
                           C_GATE_HELPER + C_GATE_HELPER_ANCHOR, 1)
         for label, old, new in (
+            ("caller/fwd_init", C_FWD_INIT_OLD, C_FWD_INIT_NEW),
             ("caller/descale", C_DESCALE_OLD, C_DESCALE_NEW),
             ("caller/ua_call", C_UA_CALL_OLD, C_UA_CALL_NEW),
             ("caller/write", C_WRITE_OLD, C_WRITE_NEW),
