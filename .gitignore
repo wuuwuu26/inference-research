@@ -13,3 +13,6 @@ __pycache__/
 /tmp/
 
 # vLLM 等外部 site-packages 不在本项目内
+# 论文与研究设计文档不公开
+papers/
+docs/
