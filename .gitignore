@@ -16,3 +16,5 @@ __pycache__/
 # 论文与研究设计文档不公开
 papers/
 docs/
+# 环境文档不公开
+environment.md

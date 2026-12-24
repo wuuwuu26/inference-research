@@ -9,7 +9,7 @@ flashinfer 自带 CCCL 在 cuda_toolkit.h:41 用 #error 硬判 "nvcc 与 headers
 CCCL_DISABLE_CTK_COMPATIBILITY_CHECK 无效——它是 C 预处理宏，nvcc 命令行里没有 -D。
 
 幂等：重复运行安全；已 patch 则跳过；可 re-run（环境重建后）。
-记录到 environment.md，保证论文实验可复现。
+记录到项目文档，保证论文实验可复现。
 """
 import os
 import sys

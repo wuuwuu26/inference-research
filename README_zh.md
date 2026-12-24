@@ -50,7 +50,6 @@
 
 ```
 inference-research/
-├── environment.md          # 版本锁定与环境说明
 ├── scripts/
 │   ├── bench_core.py       # 指标口径纯函数（可单测）
 │   ├── benchmark.py        # TTFT/TPOT/吞吐/显存 Pareto 协议
@@ -95,8 +94,8 @@ PYTHONPATH=scripts python scripts/accuracy.py \
 ```
 
 > **本机（8GB 卡）注意**：保持 `VLLM_USE_FLASHINFER_SAMPLER=0`、
-> `--max-num-batched-tokens 256` 与固定的 `--kv-cache-memory-bytes`；完整的环境坑
-> （AWQ 解包 OOM、profile logits OOM、FP8 KV 显存）见 `environment.md`。
+> `--max-num-batched-tokens 256` 与固定的 `--kv-cache-memory-bytes`。已知环境坑包括
+> AWQ 解包 OOM、profile logits OOM、FP8 KV 显存压力；请按上面的版本锁定。
 
 ## 方法论教训
 

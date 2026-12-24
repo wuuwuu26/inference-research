@@ -54,7 +54,6 @@ experiments, and an extensive failure-case analysis.
 
 ```
 inference-research/
-├── environment.md          # Pinned versions & environment notes
 ├── scripts/
 │   ├── bench_core.py       # Metric definitions (pure, unit-tested)
 │   ├── benchmark.py        # TTFT/TPOT/throughput/memory Pareto protocol
@@ -101,8 +100,8 @@ PYTHONPATH=scripts python scripts/accuracy.py \
 
 > **Notes for this hardware**: on an 8 GB card with a desktop session, keep
 > `VLLM_USE_FLASHINFER_SAMPLER=0`, `--max-num-batched-tokens 256`, and a fixed
-> `--kv-cache-memory-bytes`; these are recorded in `environment.md` together with the
-> full list of environment pitfalls (AWQ unpack OOM, profile-logits OOM, FP8 KV memory).
+> `--kv-cache-memory-bytes`. Known environment pitfalls include AWQ unpack OOM,
+> profile-logits OOM, and FP8 KV memory pressure; pin exact versions as listed above.
 
 ## Methodological Lessons
 
